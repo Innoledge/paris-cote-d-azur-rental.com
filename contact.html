@@ -173,7 +173,7 @@ jQuery.extend(Drupal.settings, { "basePath": "/", "googleanalytics": { "trackOut
 <p class="contactsmallcaps"></p>
 <p class="contactsmallcaps"></p>
 <p class="contactsmallcaps"></p>
-</div><form action="https://formspree.io/f/mdkelkyd" method="POST" id="contact-form" class="webform-client-form">
+</div><form id="contact-form" class="webform-client-form" novalidate>
 <div>
     <div class="webform-component webform-component-textfield" id="webform-component-name-contact">
         <div class="form-item" id="edit-submitted-name-contact-wrapper">
@@ -198,27 +198,86 @@ jQuery.extend(Drupal.settings, { "basePath": "/", "googleanalytics": { "trackOut
             <label for="edit-submitted-property" style="color: white;">Property: <span class="form-required" title="This field is required." style="color:red">*</span></label>
             <select name="property" class="form-select required" id="edit-submitted-property" required>
                 <option value="" disabled selected>Choice of residence</option>
-                <option value="Paris_Jardin_du_Luxembourg">Paris Jardin du Luxembourg</option>
-                <option value="Paris_Le_Marais">Paris Le Marais</option>
-                <option value="French_Riviera">French Riviera</option>
+                <option value="Paris Jardin du Luxembourg">Paris Jardin du Luxembourg</option>
+                <option value="Paris Le Marais">Paris Le Marais</option>
+                <option value="French Riviera">French Riviera</option>
             </select>
         </div>
     </div>
     <div class="webform-component webform-component-textarea" id="webform-component-inquiry">
         <div class="form-item" id="edit-submitted-inquiry-wrapper">
-            <label for="edit-submitted-inquiry" style="color: white;">Your Message: </label>
-            <textarea cols="60" rows="3" name="message" id="edit-submitted-inquiry" class="form-textarea"></textarea>
+            <label for="edit-submitted-inquiry" style="color: white;">Your Message: <span class="form-required" title="This field is required." style="color:red">*</span></label>
+            <textarea cols="60" rows="3" name="message" id="edit-submitted-inquiry" class="form-textarea" required></textarea>
         </div>
+    </div>
+    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+        <input type="text" name="website" id="edit-submitted-website" tabindex="-1" autocomplete="off">
     </div>
     <div id="edit-actions" class="form-actions form-wrapper">
         <span class="art-button-wrapper">
             <span class="l"></span>
             <span class="r"></span>
-            <button type="submit" class="form-submit art-button">Submit</button>
+            <button type="submit" id="contact-submit-btn" class="form-submit art-button">Submit</button>
         </span>
     </div>
+    <p id="contact-form-status" role="status" aria-live="polite" style="margin-top:10px;color:#fff;font-weight:bold;"></p>
 </div>
 </form>
+<script>
+(function() {
+  var form = document.getElementById('contact-form');
+  if (!form) return;
+  var statusEl = document.getElementById('contact-form-status');
+  var btn = document.getElementById('contact-submit-btn');
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var name = (form.querySelector('[name="name"]').value || '').trim();
+    var email = (form.querySelector('[name="email"]').value || '').trim();
+    var phone = (form.querySelector('[name="phone"]').value || '').trim();
+    var property = (form.querySelector('[name="property"]').value || '').trim();
+    var message = (form.querySelector('[name="message"]').value || '').trim();
+    var website = (form.querySelector('[name="website"]').value || '').trim();
+    if (!name || !email || !property || !message) {
+      statusEl.style.color = '#ffd166';
+      statusEl.textContent = 'Please complete your name, email address, property choice, and message.';
+      return;
+    }
+    var fullMessage = phone ? ('Phone: ' + phone + '\n\n' + message) : message;
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    statusEl.textContent = '';
+    try {
+      var res = await fetch('https://innoledge.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          service: property,
+          message: fullMessage,
+          language: 'en',
+          website: website
+        })
+      });
+      var data = await res.json().catch(function() { return {}; });
+      if (res.ok && data.ok) {
+        statusEl.style.color = '#a7f3d0';
+        statusEl.textContent = data.message || 'Your message has been sent. We will be in touch shortly.';
+        form.reset();
+      } else {
+        statusEl.style.color = '#fecaca';
+        statusEl.textContent = data.message || 'Your message could not be sent. Please email bruno.leraillez@gmail.com.';
+      }
+    } catch (err) {
+      statusEl.style.color = '#fecaca';
+      statusEl.textContent = 'Your message could not be sent. Please email bruno.leraillez@gmail.com.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit';
+    }
+  });
+})();
+</script>
 </div>
 </div>
 <div class="cleared"></div>
