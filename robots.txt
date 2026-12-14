@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://paris-cote-d-azur-rental.com/sitemap.xml
