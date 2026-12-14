@@ -507,8 +507,69 @@
       aspect-ratio: 659 / 450;
       box-shadow: var(--shadow);
       cursor: zoom-in;
+      will-change: transform;
+      transition: transform 0.12s ease-out;
     }
     .gallery-stage img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-stage .spatial-canvas { z-index: 1; }
+    .gallery-stage .gallery-nav,
+    .gallery-stage .gallery-counter,
+    .gallery-stage .spatial-pill { z-index: 3; }
+    .spatial-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(14, 27, 40, 0.72);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .spatial-pill:hover { background: rgba(14, 27, 40, 0.9); }
+    .spatial-pill.active {
+      border-color: rgba(212, 175, 122, 0.85);
+      color: var(--gold);
+    }
+    .spatial-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .spatial-pill.off .dot { opacity: 0.35; box-shadow: none; }
+    .spatial-pill.inline {
+      position: static;
+      font-size: 0.7rem;
+      padding: 5px 10px;
+    }
+    .gyro-btn {
+      display: none;
+      border: 1px solid rgba(212, 175, 122, 0.5);
+      background: rgba(212, 175, 122, 0.14);
+      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .gyro-btn.visible { display: inline-flex; align-items: center; gap: 5px; }
+    .gyro-btn.active { background: var(--gold); color: var(--navy); }
     .gallery-nav {
       position: absolute;
       top: 50%;
@@ -745,19 +806,39 @@
       width: 100%;
       text-align: center;
     }
-    .lightbox-inner img {
+    .lightbox-stage {
+      position: relative;
+      width: min(860px, 90vw, calc(74vh * 659 / 450));
+      aspect-ratio: 659 / 450;
       margin: 0 auto;
-      max-height: 78vh;
-      border-radius: 8px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b1520;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+      will-change: transform;
+      transition: transform 0.12s ease-out;
     }
+    .lightbox-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .lightbox-stage .spatial-canvas { z-index: 1; }
+    .lightbox-inner .gallery-nav { z-index: 4; }
     .lightbox-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
       color: rgba(255, 255, 255, 0.85);
       font-size: 0.88rem;
-      margin-top: 0.9rem;
+      margin-top: 1rem;
+    }
+    .lightbox-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
     }
     .lightbox-close {
       position: fixed;
@@ -876,7 +957,10 @@
                   <div class="stage-title" id="stageTitle">French Riviera Villa</div>
                   <div class="stage-loc" id="stageLoc">Bay of Saint-Tropez &amp; Sainte-Maxime</div>
                 </div>
-                <span class="stage-hint" data-i18n="stageHint">3D · Drag or Click</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                  <button type="button" class="gyro-btn" id="heroGyroBtn">Tilt 3D</button>
+                  <button type="button" class="spatial-pill inline active" id="heroSpatialToggle" aria-pressed="true"><span class="dot"></span><span data-i18n="spatialLabel">3D Spatial</span></button>
+                </div>
               </div>
               <div class="scene-tabs" role="tablist" aria-label="Select 3D residence">
                 <button type="button" class="scene-tab active" data-scene="0">Côte d’Azur</button>
@@ -1170,25 +1254,38 @@
     </div>
   </footer>
 
-  <!-- Fullscreen Lightbox -->
+  <!-- Fullscreen Spatial 3D Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo gallery">
     <button type="button" class="lightbox-close" id="lbClose" aria-label="Close">×</button>
     <div class="lightbox-inner">
       <button type="button" class="gallery-nav prev" id="lbPrev" aria-label="Previous photo">‹</button>
-      <img id="lbImg" src="" alt="" />
+      <div class="lightbox-stage" id="lbStage">
+        <img id="lbImg" src="" alt="" />
+      </div>
       <button type="button" class="gallery-nav next" id="lbNext" aria-label="Next photo">›</button>
       <div class="lightbox-bar">
         <span id="lbCaption"></span>
-        <span id="lbCount"></span>
+        <div class="lightbox-bar-right">
+          <button type="button" class="spatial-pill inline active" id="lbSpatialToggle" aria-pressed="true"><span class="dot"></span><span data-i18n="spatialLabel">3D Spatial</span></button>
+          <span id="lbCount"></span>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Three.js Interactive Luxury Hero & Contact Ambiance -->
+  <!-- Three.js Apple Spatial Photo Engine + Hero, Galleries, Lightbox & Bilingual EN/FR -->
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+    import {
+      createSpatialMaterial,
+      createTextureStore,
+      SpatialPhotoViewer,
+      gyroState,
+      enableGyroTilt
+    } from './assets/js/spatial-photo.js';
 
     const IMG_BASE = 'sites/default/files/imagecache/banner_original/';
+    const DEPTH_BASE = 'sites/default/files/depth/';
 
     const SCENES = [
       {
@@ -1226,6 +1323,34 @@
       }
     ];
 
+    const GALLERIES = {
+      luxembourg: {
+        title: 'Paris · Jardin du Luxembourg (6e)',
+        photos: ['jardin3.jpg','jardin1.jpg','jardin4.jpg','jardin2.jpg','jardin5.jpg','jardin5-1.jpg','jardin5-2.jpg','jardin6.jpg','jardin8_0.jpg','jardin7.jpg']
+      },
+      marais: {
+        title: 'Paris · Le Marais — Passage des Singes (4e)',
+        photos: ['m2_1.jpg','m1_2.jpg','m3_1.jpg','m4_1.jpg','m5_0.jpg','m5-1.jpg','m6_1.jpg','m7_0.jpg','m8_1.jpg','m9.jpg']
+      },
+      riviera: {
+        title: 'French Riviera · Bay of Saint-Tropez & Sainte-Maxime',
+        photos: ['r4_0.jpg','r1_0.jpg','r2_0.jpg','r3_0.jpg','r3-1_0.jpg','r3-2_0.jpg','r5_0.jpg','r6_0.jpg','r7_0.jpg','r1_02.jpg']
+      }
+    };
+
+    // Show gyroscope "Tilt 3D" button on touch/mobile devices that support orientation
+    const gyroBtn = document.getElementById('heroGyroBtn');
+    if (gyroBtn && typeof DeviceOrientationEvent !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) {
+      gyroBtn.classList.add('visible');
+      gyroBtn.addEventListener('click', async () => {
+        const ok = await enableGyroTilt();
+        if (ok) {
+          gyroBtn.classList.add('active');
+          gyroBtn.textContent = 'Tilt 3D ✓';
+        }
+      });
+    }
+
     function initHeroThree() {
       const canvas = document.getElementById('heroCanvas');
       const hero = document.getElementById('heroSection');
@@ -1235,17 +1360,17 @@
       try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       } catch (e) {
-        return; // graceful CSS gradient fallback
+        return;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.06;
 
+      const textures = createTextureStore(renderer.capabilities.getMaxAnisotropy());
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
       camera.position.set(0, 0.35, 8.8);
 
-      // Ambient & golden-hour directional lighting
       const ambient = new THREE.AmbientLight(0xfff5e6, 0.9);
       scene.add(ambient);
 
@@ -1264,7 +1389,6 @@
         color: SCENES[0].seaHex,
         roughness: 0.25,
         metalness: 0.72,
-        wireframe: false,
         transparent: true,
         opacity: 0.42
       });
@@ -1273,7 +1397,7 @@
       scene.add(waveMesh);
       const waveBasePos = waveGeo.attributes.position.array.slice();
 
-      // Floating sunlit dust / sea-spray particles
+      // Floating sunlit particles
       const particleCount = 160;
       const pPos = new Float32Array(particleCount * 3);
       for (let i = 0; i < particleCount; i++) {
@@ -1294,14 +1418,14 @@
       const particles = new THREE.Points(pGeo, pMat);
       scene.add(particles);
 
-      // 3D Architectural Gallery Stage (3 beveled framed residence canvases in orbit)
+      // 3D Spatial Photo Carousel (each framed residence uses real Depth-Anything-V2 POM shader!)
       const carousel = new THREE.Group();
       scene.add(carousel);
 
-      const texLoader = new THREE.TextureLoader();
       const cardMeshes = [];
+      const spatialMats = [];
       const radius = 2.65;
-      const frameW = 3.25;
+      const frameW = 3.32;
       const frameH = frameW * (450 / 659);
 
       const brassMat = new THREE.MeshStandardMaterial({
@@ -1320,16 +1444,14 @@
         const angle = (idx / SCENES.length) * Math.PI * 2;
         group.position.set(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
         group.rotation.y = angle;
-        group.userData = { index: idx, id: item.id };
+        group.userData = { index: idx, id: item.id, baseAngle: angle };
 
-        // Brass outer frame
         const borderMesh = new THREE.Mesh(
           new THREE.BoxGeometry(frameW + 0.14, frameH + 0.14, 0.08),
           brassMat
         );
         group.add(borderMesh);
 
-        // Dark architectural backplate
         const backMesh = new THREE.Mesh(
           new THREE.BoxGeometry(frameW + 0.02, frameH + 0.02, 0.09),
           backingMat
@@ -1337,32 +1459,35 @@
         backMesh.position.z = -0.01;
         group.add(backMesh);
 
-        // Crisp 659x450 photo plane
-        const tex = texLoader.load(IMG_BASE + item.img);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        const photoMat = new THREE.MeshStandardMaterial({
-          map: tex,
-          roughness: 0.35,
-          metalness: 0.05
+        // True Apple Spatial 3D Depth Shader Material
+        const colorTex = textures.color(IMG_BASE + item.img);
+        const depthTex = textures.depth(DEPTH_BASE + item.img);
+        const spatialMat = createSpatialMaterial(colorTex, depthTex, {
+          strength: 0.062,
+          overscan: 1.085,
+          sheen: 0.09
         });
-        const photoMesh = new THREE.Mesh(new THREE.PlaneGeometry(frameW, frameH), photoMat);
+        const photoMesh = new THREE.Mesh(new THREE.PlaneGeometry(frameW, frameH), spatialMat);
         photoMesh.position.z = 0.052;
-        photoMesh.userData = { index: idx, id: item.id };
+        photoMesh.userData = { index: idx, id: item.id, baseAngle: angle };
         group.add(photoMesh);
 
         carousel.add(group);
         cardMeshes.push(photoMesh);
+        spatialMats.push(spatialMat);
       });
 
-      // State for smooth scene switching & pointer drag
       let activeIndex = 0;
+      let heroSpatialEnabled = true;
+      let heroMix = 1.0;
       let targetCarouselRot = 0;
       let currentCarouselRot = 0;
       let targetSeaColor = new THREE.Color(SCENES[0].seaHex);
       let targetGlowColor = new THREE.Color(SCENES[0].glowHex);
       let pointerX = 0;
       let pointerY = 0;
+      let smoothPX = 0;
+      let smoothPY = 0;
       let isDragging = false;
       let dragStartX = 0;
       let dragMoved = false;
@@ -1370,6 +1495,16 @@
       const stageTitle = document.getElementById('stageTitle');
       const stageLoc = document.getElementById('stageLoc');
       const tabs = document.querySelectorAll('.scene-tab');
+      const heroSpatialToggle = document.getElementById('heroSpatialToggle');
+
+      if (heroSpatialToggle) {
+        heroSpatialToggle.addEventListener('click', () => {
+          heroSpatialEnabled = !heroSpatialEnabled;
+          heroSpatialToggle.classList.toggle('active', heroSpatialEnabled);
+          heroSpatialToggle.classList.toggle('off', !heroSpatialEnabled);
+          heroSpatialToggle.setAttribute('aria-pressed', String(heroSpatialEnabled));
+        });
+      }
 
       function updateHud() {
         const s = SCENES[activeIndex];
@@ -1383,7 +1518,6 @@
       function focusScene(index) {
         activeIndex = ((index % SCENES.length) + SCENES.length) % SCENES.length;
         const desiredAngle = -(activeIndex / SCENES.length) * Math.PI * 2;
-        // Shortest angular path
         const delta = Math.atan2(Math.sin(desiredAngle - targetCarouselRot), Math.cos(desiredAngle - targetCarouselRot));
         targetCarouselRot += delta;
         targetSeaColor.setHex(SCENES[activeIndex].seaHex);
@@ -1395,7 +1529,6 @@
         btn.addEventListener('click', () => focusScene(Number(btn.dataset.scene)));
       });
 
-      // Pointer drag & raycast click on 3D frames
       const raycaster = new THREE.Raycaster();
       const ndc = new THREE.Vector2();
 
@@ -1406,8 +1539,8 @@
       });
       window.addEventListener('pointermove', (e) => {
         const rect = hero.getBoundingClientRect();
-        pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        pointerX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        pointerY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
         if (isDragging) {
           const dx = e.clientX - dragStartX;
           if (Math.abs(dx) > 6) dragMoved = true;
@@ -1417,7 +1550,6 @@
       });
       window.addEventListener('pointerup', () => {
         if (isDragging && dragMoved) {
-          // Snap to nearest residence
           const step = (Math.PI * 2) / SCENES.length;
           const snapped = Math.round(-targetCarouselRot / step);
           focusScene(snapped);
@@ -1442,7 +1574,6 @@
         }
       });
 
-      // Auto-advance gently every 7s when not interacting
       let autoTimer = setInterval(() => {
         if (!isDragging && document.visibilityState === 'visible') {
           focusScene(activeIndex + 1);
@@ -1450,13 +1581,19 @@
       }, 7000);
       canvas.addEventListener('pointerdown', () => { clearInterval(autoTimer); });
 
+      let heroVisible = true;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          heroVisible = entries[0].isIntersecting;
+        }, { threshold: 0.02 }).observe(hero);
+      }
+
       function resize() {
         const w = hero.clientWidth;
         const h = hero.clientHeight;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        // Position carousel cleanly on the right on desktop, centered below copy on mobile
         if (w > 960) {
           carousel.position.set(1.95, 0.35, -0.6);
           carousel.scale.setScalar(0.95);
@@ -1471,13 +1608,31 @@
       const clock = new THREE.Clock();
       function animate() {
         requestAnimationFrame(animate);
+        if (!heroVisible) return;
         const t = clock.getElapsedTime();
+
+        const gx = gyroState.active ? gyroState.x : pointerX;
+        const gy = gyroState.active ? gyroState.y : pointerY;
+        smoothPX += (gx - smoothPX) * 0.075;
+        smoothPY += (gy - smoothPY) * 0.075;
 
         // Smooth carousel orbit + subtle float
         currentCarouselRot += (targetCarouselRot - currentCarouselRot) * 0.065;
-        carousel.rotation.y = currentCarouselRot + pointerX * 0.08;
-        carousel.rotation.x = pointerY * 0.04;
-        carousel.position.y += (Math.sin(t * 1.1) * 0.002);
+        carousel.rotation.y = currentCarouselRot + smoothPX * 0.1;
+        carousel.rotation.x = smoothPY * 0.05;
+        carousel.position.y += Math.sin(t * 1.1) * 0.002;
+
+        // Drive true Apple 3D spatial parallax inside each orbiting frame
+        heroMix += ((heroSpatialEnabled ? 1.0 : 0.0) - heroMix) * 0.1;
+        const driftX = Math.sin(t * 0.78) * 0.32;
+        const driftY = Math.cos(t * 0.52) * 0.22;
+        spatialMats.forEach((mat, idx) => {
+          const frameAngle = (idx / SCENES.length) * Math.PI * 2 + carousel.rotation.y;
+          const viewOffsetX = Math.max(-1, Math.min(1, smoothPX * 0.8 + driftX - Math.sin(frameAngle) * 0.55));
+          const viewOffsetY = Math.max(-1, Math.min(1, smoothPY * 0.75 + driftY));
+          mat.uniforms.uPointer.value.set(viewOffsetX, viewOffsetY);
+          mat.uniforms.uMix3D.value = heroMix;
+        });
 
         // Animate ocean surface vertices
         const pos = waveGeo.attributes.position.array;
@@ -1489,11 +1644,9 @@
         waveGeo.attributes.position.needsUpdate = true;
         waveGeo.computeVertexNormals();
 
-        // Smoothly lerp scene colors
         waveMat.color.lerp(targetSeaColor, 0.04);
         rimLight.color.lerp(targetGlowColor, 0.04);
 
-        // Drift particles
         particles.rotation.y = t * 0.025;
         particles.position.y = Math.sin(t * 0.35) * 0.15;
 
@@ -1502,7 +1655,6 @@
       animate();
     }
 
-    // Subtle Three.js starlight/shimmer backdrop for Contact section
     function initContactThree() {
       const canvas = document.getElementById('contactCanvas');
       const section = document.getElementById('contact');
@@ -1511,7 +1663,7 @@
       try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
       } catch (e) { return; }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 50);
@@ -1530,6 +1682,11 @@
       const pts = new THREE.Points(geo, mat);
       scene.add(pts);
 
+      let visible = false;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0.02 }).observe(section);
+      }
+
       function resize() {
         const w = section.clientWidth, h = section.clientHeight;
         renderer.setSize(w, h, false);
@@ -1542,6 +1699,7 @@
       const clock = new THREE.Clock();
       (function loop() {
         requestAnimationFrame(loop);
+        if (!visible) return;
         const t = clock.getElapsedTime();
         pts.rotation.y = t * 0.02;
         pts.rotation.x = Math.sin(t * 0.15) * 0.05;
@@ -1549,29 +1707,7 @@
       })();
     }
 
-    initHeroThree();
-    initContactThree();
-  </script>
-
-  <!-- Galleries, Lightbox, Header Scroll & Bilingual EN/FR -->
-  <script>
-    const IMG_BASE = 'sites/default/files/imagecache/banner_original/';
-    const GALLERIES = {
-      luxembourg: {
-        title: 'Paris · Jardin du Luxembourg (6e)',
-        photos: ['jardin3.jpg','jardin1.jpg','jardin4.jpg','jardin2.jpg','jardin5.jpg','jardin5-1.jpg','jardin5-2.jpg','jardin6.jpg','jardin8_0.jpg','jardin7.jpg']
-      },
-      marais: {
-        title: 'Paris · Le Marais — Passage des Singes (4e)',
-        photos: ['m2_1.jpg','m1_2.jpg','m3_1.jpg','m4_1.jpg','m5_0.jpg','m5-1.jpg','m6_1.jpg','m7_0.jpg','m8_1.jpg','m9.jpg']
-      },
-      riviera: {
-        title: 'French Riviera · Bay of Saint-Tropez & Sainte-Maxime',
-        photos: ['r4_0.jpg','r1_0.jpg','r2_0.jpg','r3_0.jpg','r3-1_0.jpg','r3-2_0.jpg','r5_0.jpg','r6_0.jpg','r7_0.jpg','r1_02.jpg']
-      }
-    };
-
-    // Header color transition on scroll
+    // Header scroll transition
     const header = document.getElementById('siteHeader');
     function onScroll() {
       header.classList.toggle('scrolled', window.scrollY > window.innerHeight * 0.72);
@@ -1579,30 +1715,48 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    // Lightbox
+    // Fullscreen Spatial 3D Lightbox
     const lightbox = document.getElementById('lightbox');
+    const lbStage = document.getElementById('lbStage');
     const lbImg = document.getElementById('lbImg');
     const lbCaption = document.getElementById('lbCaption');
     const lbCount = document.getElementById('lbCount');
+    const lbSpatialToggle = document.getElementById('lbSpatialToggle');
+    let lbViewer = null;
+    let lbSpatialOn = true;
     let lbKey = 'luxembourg', lbIdx = 0;
 
     function renderLightbox() {
       const g = GALLERIES[lbKey];
-      lbImg.src = IMG_BASE + g.photos[lbIdx];
+      const file = g.photos[lbIdx];
+      lbImg.src = IMG_BASE + file;
       lbImg.alt = g.title;
       lbCaption.textContent = g.title;
       lbCount.textContent = (lbIdx + 1) + ' / ' + g.photos.length;
+      if (!lbViewer) {
+        lbViewer = new SpatialPhotoViewer(lbStage, { strength: 0.066, overscan: 1.09, sheen: 0.085, tiltFrame: true });
+      }
+      lbViewer.set3DEnabled(lbSpatialOn);
+      lbViewer.setPhoto(IMG_BASE + file, DEPTH_BASE + file);
+      lbViewer.resize();
     }
     function openLightbox(key, idx) {
       lbKey = key; lbIdx = idx;
-      renderLightbox();
       lightbox.classList.add('open');
       document.body.style.overflow = 'hidden';
+      renderLightbox();
     }
     function closeLightbox() {
       lightbox.classList.remove('open');
       document.body.style.overflow = '';
     }
+    lbSpatialToggle.addEventListener('click', () => {
+      lbSpatialOn = !lbSpatialOn;
+      lbSpatialToggle.classList.toggle('active', lbSpatialOn);
+      lbSpatialToggle.classList.toggle('off', !lbSpatialOn);
+      lbSpatialToggle.setAttribute('aria-pressed', String(lbSpatialOn));
+      if (lbViewer) lbViewer.set3DEnabled(lbSpatialOn);
+    });
     document.getElementById('lbClose').addEventListener('click', closeLightbox);
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
     document.getElementById('lbPrev').addEventListener('click', () => {
@@ -1622,6 +1776,7 @@
       if (e.key === 'ArrowRight') document.getElementById('lbNext').click();
     });
 
+    // All 3 Residence Galleries (all 30 photos upgraded to Apple Spatial 3D!)
     document.querySelectorAll('[data-gallery]').forEach((wrap) => {
       const key = wrap.dataset.gallery;
       const g = GALLERIES[key];
@@ -1630,10 +1785,37 @@
       const counter = stage.querySelector('.gallery-counter');
       const thumbsWrap = wrap.querySelector('.thumbs');
       let current = 0;
+      let is3D = true;
+
+      // Mount Spatial 3D Three.js viewer over stage
+      const viewer = new SpatialPhotoViewer(stage, {
+        strength: 0.056,
+        overscan: 1.08,
+        sheen: 0.08,
+        tiltFrame: true
+      });
+
+      // Add floating 3D Spatial toggle pill
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'spatial-pill active';
+      toggleBtn.setAttribute('aria-pressed', 'true');
+      toggleBtn.innerHTML = '<span class="dot"></span><span data-i18n="spatialLabel">3D Spatial</span>';
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        is3D = !is3D;
+        viewer.set3DEnabled(is3D);
+        toggleBtn.classList.toggle('active', is3D);
+        toggleBtn.classList.toggle('off', !is3D);
+        toggleBtn.setAttribute('aria-pressed', String(is3D));
+      });
+      stage.appendChild(toggleBtn);
 
       function setSlide(i) {
         current = (i + g.photos.length) % g.photos.length;
-        mainImg.src = IMG_BASE + g.photos[current];
+        const file = g.photos[current];
+        mainImg.src = IMG_BASE + file;
+        viewer.setPhoto(IMG_BASE + file, DEPTH_BASE + file);
         counter.textContent = (current + 1) + ' / ' + g.photos.length;
         thumbsWrap.querySelectorAll('.thumb').forEach((b, idx) => b.classList.toggle('active', idx === current));
       }
@@ -1651,8 +1833,22 @@
       stage.querySelector('.prev').addEventListener('click', (e) => { e.stopPropagation(); setSlide(current - 1); });
       stage.querySelector('.next').addEventListener('click', (e) => { e.stopPropagation(); setSlide(current + 1); });
       stage.addEventListener('click', () => openLightbox(key, current));
+
+      setSlide(0);
     });
 
+    // Subtle 3D hover tilt on the 3 overview cards
+    document.querySelectorAll('.prop-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+
+    // Enquire button pre-select
     document.querySelectorAll('.enquire-prop').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.getElementById('f_property').value = btn.dataset.property;
@@ -1741,7 +1937,7 @@
         heroLead: 'Tastefully selected and personally renovated by an international couple for their own stays, our two Parisian apartments and Provençal sea-view villa are offered as turnkey residences — peaceful sanctuaries steps from France’s most vibrant neighborhoods.',
         heroBtnExplore: 'Explore the Residences', heroBtnContact: 'Request Availability',
         stat1: 'Private Residences', stat2: 'Historic Paris Districts', stat3: 'To the Bay of St-Tropez',
-        stageHint: '3D · Drag or Click',
+        spatialLabel: '3D Spatial',
         colEyebrow: 'The Portfolio', colTitle: 'Three distinctive addresses',
         colSub: 'Each residence is fully furnished down to linens and tableware, ready for immediate, effortless occupancy.',
         luxCardLoc: 'Rue Le Verrier · 5 min walk to Luxembourg Gardens',
@@ -1788,7 +1984,7 @@
         heroLead: 'Choisies avec soin et rénovées par un couple international pour leur propre usage, nos deux résidences parisiennes et notre villa provençale vue mer sont proposées clés en main — des havres de calme au cœur des plus beaux quartiers.',
         heroBtnExplore: 'Découvrir les résidences', heroBtnContact: 'Vérifier les disponibilités',
         stat1: 'Résidences privées', stat2: 'Arrondissements historiques', stat3: 'De la baie de Saint-Tropez',
-        stageHint: '3D · Glisser ou Cliquer',
+        spatialLabel: '3D Spatial',
         colEyebrow: 'La Collection', colTitle: 'Trois adresses d’exception',
         colSub: 'Chaque résidence est entièrement équipée, linge de maison et vaisselle compris, prête à vous accueillir.',
         luxCardLoc: 'Rue Le Verrier · À 5 min à pied du Jardin du Luxembourg',
@@ -1847,6 +2043,9 @@
         if (window.__update3DHud) window.__update3DHud();
       });
     });
+
+    initHeroThree();
+    initContactThree();
   </script>
 </body>
 </html>
